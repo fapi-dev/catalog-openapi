@@ -26,7 +26,7 @@ info:
     VIN decoding (`GET /vin`) is not part of the package: it is billed to a
     prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.18.0"
+  version: "4.19.0"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -855,7 +855,10 @@ paths:
         Rows come brand by brand, the vehicle's own first, and inside a brand
         the most widely confirmed number first (`sources`), equal ones by
         number. The order says how well established a number is, not which of
-        them fits a particular car.
+        them fits a particular car. To tell the numbers that belong to this
+        modification from those a single supplier brought along, read
+        `vehicleSources`: among the rows of one part name (`d`), numbers far
+        below the highest `vehicleSources` are the doubtful ones.
       parameters:
         - in: query
           name: modi
@@ -2052,6 +2055,19 @@ components:
             Rows of one brand come widest first. Absent when the source
             cannot say, which is not a zero.
           example: 63
+        vehicleSources:
+          type: integer
+          minimum: 1
+          description: |
+            How many of the data suppliers publish this number on a part they
+            fit to the modification asked about, in the node asked about.
+            `sources` counts the whole market and knows nothing of the
+            vehicle; this count does. Compare it between rows of one part name
+            (`d`): where one number carries dozens and another one to three,
+            the latter most likely comes from a part tied to the vehicle by
+            mistake. Where the whole node is small — every row carries a few —
+            it does not separate the numbers.
+          example: 51
 
     VinResponse:
       type: object
