@@ -26,7 +26,7 @@ info:
     VIN decoding (`GET /vin`) is not part of the package: it is billed to a
     prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.20.0"
+  version: "4.21.0"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -793,7 +793,19 @@ paths:
       tags:
         - catalogDt
       summary: List parts for a catalog node
-      description: Returns the parts attached to a given node within a given vehicle modification.
+      description: |
+        Returns the parts attached to a given node within a given vehicle modification.
+
+        A row carries `criteria` when the catalog ties the part to this modification only
+        under conditions: the axle it goes on, the chassis numbers, the build dates, the
+        engines, the equipment codes. They belong to the part on this vehicle — the same
+        part fits another modification under other conditions — and tell apart parts that
+        fit the modification only in part of its production, for example brake pads for
+        cars up to one chassis number and from the next. The part's own properties (size,
+        weight, wear sensor) answer `/productParameterList`.
+
+        Send `Accept-Encoding: gzip`: a busy node with its criteria reaches a few hundred
+        kilobytes.
       parameters:
         - in: query
           name: nodei
@@ -1997,12 +2009,53 @@ components:
         d:
           type: string
           description: Part description — the catalog's generic name of the part. Absent when the catalog has none in Russian.
+        criteria:
+          type: array
+          description: |
+            The conditions under which the part fits the modification asked about, as
+            alternatives: each inner list is one way the part fits, and all its conditions
+            hold together; the part fits when any one of the lists holds. An empty inner list
+            means the part fits that way without conditions. Absent when the catalog states
+            no condition for the part on this modification.
+
+            Within one list a condition may repeat with different values — several engines,
+            several equipment codes: any one of the values satisfies it. Common keys: `Сторона
+            установки` (the axle — `передний мост`, `Задний мост`), `с номера шасси (ИНА)` /
+            `до номера шасси (ИНА)` (the chassis number range — the source's text, for many
+            makes the model code, the model year letter and the serial number of the VIN,
+            such as `8D-V-054061`), `Год выпуска с` / `Год выпуска до` (`YYYY-MM`), `Код
+            двигателя`, `для заменяемого номера` (the maker's equipment code). The list of
+            keys is the catalog's and is not closed.
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/LinkageCriterion'
+          example:
+            - - k: Сторона установки
+                v: передний мост
+              - k: до номера шасси (ИНА)
+                v: 8D-V-054061
+
+    LinkageCriterion:
+      type: object
+      description: One condition of a part's fitment on a vehicle.
+      required:
+        - k
+      properties:
+        k:
+          type: string
+          description: What the condition is about, in Russian.
+          example: до номера шасси (ИНА)
+        v:
+          type: string
+          description: The value. Absent for a condition that is a mark without a value.
+          example: 8D-V-054061
 
     OemRow:
       type: object
       description: |
-        Original number row — the `CatalogProductRow` shape plus what only this
-        route knows about a number: a fitment caveat and how many data
+        Original number row — the `CatalogProductRow` shape without `criteria`, plus
+        what only this route knows about a number: a fitment caveat and how many data
         suppliers stand behind it.
       required:
         - mfd
