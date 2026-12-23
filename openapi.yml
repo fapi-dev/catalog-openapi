@@ -26,7 +26,7 @@ info:
     VIN decoding (`GET /vin`) is not part of the package: it is billed to a
     prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.21.1"
+  version: "4.22.0"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -1838,13 +1838,15 @@ components:
         cb:
           type: integer
           format: int64
-          description: Construction begin date, Unix timestamp in milliseconds. Absent when the catalog gives none.
+          description: >-
+            Construction begin month, Unix timestamp in milliseconds: midnight of the month's
+            first day in Moscow time (Europe/Moscow). Absent when the catalog gives none.
           example: 996624000000
         ce:
           type: integer
           format: int64
           description: >-
-            Construction end date, Unix timestamp in milliseconds. Absent when the catalog
+            Construction end month, Unix timestamp in milliseconds, written like `cb`. Absent when the catalog
             gives none — a model still in production has no `ce`.
           example: 1162339200000
 
@@ -1876,9 +1878,14 @@ components:
             gives: `Power` (twice when both are known — in kW and in PS), `Capacity`,
             `Engine type`, `Body type`, `Drive type`, `Engine code`, `Cylinders` (the number
             of cylinders) and `Valves` (key `Valves per cylinder`: the valves of one cylinder,
-            not of the engine — multiply by `Cylinders` for the total). Each row's `type`
-            names the fact. A fact the catalog does not give is absent: an electric vehicle
-            has no `Cylinders` and no `Valves`. The list is empty when the catalog gives none.
+            not of the engine — multiply by `Cylinders` for the total), `CapacityCcm` (the exact
+            displacement in cm³, the number alone), `EngineCodes` (every engine code of the
+            modification, one row per code; `Engine code` is the first of them), `FuelType`,
+            `FuelMixture` (how the fuel mixture is formed), `BrakeSystem` and `Catalyst`.
+            Each row's `type` names the fact. A fact the catalog does not give is absent: an
+            electric vehicle has no `Cylinders`, no `Valves` and no `CapacityCcm`, and the
+            catalog gives `BrakeSystem` for about one modification in seven. The list is empty
+            when the catalog gives none.
           required:
             - p
           properties:
@@ -1925,14 +1932,17 @@ components:
         cb:
           type: integer
           format: int64
-          description: Construction begin date, Unix timestamp in milliseconds. Absent when the catalog gives none.
+          description: >-
+            Construction begin month, Unix timestamp in milliseconds: midnight of the month's
+            first day in Moscow time (Europe/Moscow). Read it in that zone — in UTC it falls on
+            the last day of the month before. Absent when the catalog gives none.
           example: 999302400000
         ce:
           type: integer
           format: int64
           description: >-
-            Construction end date, Unix timestamp in milliseconds. Absent when the catalog
-            gives none — a modification still in production has no `ce`.
+            Construction end month, Unix timestamp in milliseconds, written like `cb`. Absent
+            when the catalog gives none — a modification still in production has no `ce`.
           example: 1136073600000
         engineType:
           type: string
@@ -1940,7 +1950,9 @@ components:
           example: "Petrol engine"
         engineCode:
           type: string
-          description: Engine code. Absent when the catalog gives none.
+          description: >-
+            The first of the modification's engine codes; `p` lists them all as `EngineCodes`.
+            Absent when the catalog gives none.
           example: "2AZ-FE"
         power:
           type: string
@@ -1948,7 +1960,9 @@ components:
           example: "117"
         capacity:
           type: string
-          description: Engine displacement. Absent when the catalog gives none.
+          description: >-
+            Engine displacement in litres, rounded by the catalog; the exact one in cm³ is
+            `CapacityCcm` in `p`. Absent when the catalog gives none.
           example: "2.4 l"
         driveType:
           type: string
