@@ -26,7 +26,7 @@ info:
     VIN decoding (`GET /vin`) is not part of the package: it is billed to a
     prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.22.0"
+  version: "4.22.1"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -2421,7 +2421,46 @@ components:
               type: string
             engine_code:
               type: string
+              description: >-
+                The vehicle's own engine code where the modification lists it, otherwise the
+                first of `engine_codes`.
               example: CAXA
+            engine_codes:
+              type: array
+              description: Every engine code of the modification.
+              items:
+                type: string
+              example: [CAXA]
+            cylinders:
+              type: integer
+              description: Number of cylinders.
+              example: 4
+            valves_per_cylinder:
+              type: integer
+              description: >-
+                Valves per cylinder, as the catalog states it; for a few modifications, mostly
+                motorcycles, the catalog states the engine's total here.
+              example: 4
+            ccm:
+              type: integer
+              description: Exact displacement in cm³.
+              example: 1390
+            fuel_type:
+              type: string
+              description: Fuel, in the catalog's words.
+              example: бензин
+            fuel_mixture:
+              type: string
+              description: How the fuel mixture is formed, in the catalog's words.
+              example: Непосредственный впрыск
+            brake_system:
+              type: string
+              description: Brake system, in the catalog's words; stated for about one modification in seven.
+              example: гидравлический
+            catalyst:
+              type: string
+              description: Catalyst type, in the catalog's words.
+              example: с регулируемым катализатором (3-х ступенчатый)
 
     UsageVin:
       type: object
