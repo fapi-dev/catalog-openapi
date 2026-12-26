@@ -26,7 +26,7 @@ info:
     VIN decoding (`GET /vin`) is not part of the trial: it needs a paid plan
     and is billed to a prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.23.0"
+  version: "4.23.1"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -1024,9 +1024,8 @@ paths:
             not one, nor is a plan whose current period is unpaid. Connect a
             plan at https://fapi.iisis.ru/api-dostup; the balance for VIN
             decoding stays yours, and decoding resumes as soon as the
-            period's fee is paid. Money put on that balance before the
-            current edition of the offer was published (2026-12-26) keeps
-            decoding without a plan until it is spent.
+            period's fee is paid. This holds for every account, whenever
+            the balance was topped up.
 
             `i=15`, code `balance_exhausted` — your account's prepaid balance
             for VIN decoding is exhausted. Top up the balance.
