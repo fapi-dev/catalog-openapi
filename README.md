@@ -31,8 +31,8 @@ KEY=<your key>
 curl -H "Authorization: Bearer $KEY" "https://fapi.iisis.ru/fapi/v2/analogList?n=w753"
 ```
 
-Never put a key in a URL — URLs end up in access logs and proxies. VIN decoding (`/vin`) is
-billed to a prepaid balance of its own, not to the trial package.
+Never put a key in a URL — URLs end up in access logs and proxies. VIN decoding (`/vin`) needs
+a paid plan and is billed to a prepaid balance of its own; the trial does not include it.
 
 Questions — **`development.iisis@gmail.com`** or **[fapi.iisis.ru](https://fapi.iisis.ru)**.
 

@@ -23,10 +23,10 @@ info:
     Register at [id.iisis.ru](https://id.iisis.ru) and issue a key for this
     API on the "Keys" page of your account. A new account starts on a trial
     package of credits, granted once; `GET /usage` shows what is left of it.
-    VIN decoding (`GET /vin`) is not part of the package: it is billed to a
-    prepaid balance of its own. Questions — `development.iisis@gmail.com` or
+    VIN decoding (`GET /vin`) is not part of the trial: it needs a paid plan
+    and is billed to a prepaid balance of its own. Questions — `development.iisis@gmail.com` or
     [fapi.iisis.ru](https://fapi.iisis.ru).
-  version: "4.22.1"
+  version: "4.23.0"
   contact:
     email: development.iisis@gmail.com
   license:
@@ -951,6 +951,11 @@ paths:
         key — see the `402` and `503` responses below — and never billed
         when it is: `vin` in `GET /usage` shows that balance.
 
+        Decoding needs a paid plan of this API as well. Without one — on the
+        trial, or while the current period's fee is unpaid — the request is
+        refused with `402` `i=23` before the decoder is asked: nothing is
+        billed and the decoding balance stays yours.
+
         The answer's codes are the same in every language. Pass `lang` to
         get, next to them, `labels` — each code's name in that language — and
         `model_name` and `modification_name` in it. Without `lang` the answer
@@ -1012,13 +1017,22 @@ paths:
                 $ref: '#/components/schemas/MessageList'
         '402':
           description: |
-            Your account's prepaid balance for VIN decoding is exhausted
-            (`i=15`, code `balance_exhausted`). Top up the balance —
-            retrying will not help. That balance alone decides it: no plan
-            of this API opens or closes VIN decoding, the trial included
-            (`i=22`, answered to a trial account until 2026-10-02, is
-            retired and never reused). Not charged: a 402 is refused before
-            decoding runs.
+            One of two refusals; neither is cleared by retrying, and neither
+            is charged — both come before decoding runs.
+
+            `i=23` — your account has no paid plan of this API: the trial is
+            not one, nor is a plan whose current period is unpaid. Connect a
+            plan at https://fapi.iisis.ru/api-dostup; the balance for VIN
+            decoding stays yours, and decoding resumes as soon as the
+            period's fee is paid. Money put on that balance before the
+            current edition of the offer was published (2026-12-26) keeps
+            decoding without a plan until it is spent.
+
+            `i=15`, code `balance_exhausted` — your account's prepaid balance
+            for VIN decoding is exhausted. Top up the balance.
+
+            (`i=22`, answered to a trial account until 2026-10-02, is retired
+            and never reused.)
           content:
             application/json:
               schema:
